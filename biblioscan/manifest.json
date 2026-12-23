@@ -1,0 +1,10 @@
+{
+  "name": "BiblioScan",
+  "short_name": "BiblioScan",
+  "description": "Fotografa un libro, trova i dati e confronta i prezzi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1f3a34",
+  "lang": "it"
+}

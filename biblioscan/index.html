@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>BiblioScan</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1d2623;--mute:#68736f;--line:#e4dfd3;--brand:#1f3a34;--accent:#c8553d;--ok:#2f7d5b;--warn:#b7791f;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px;letter-spacing:.2px}
+header small{opacity:.75}
+main{max-width:720px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:none;padding:10px 4px;font-size:12px;color:var(--mute)}
+nav button b{display:block;font-size:20px;font-weight:400}
+nav button.on{color:var(--brand);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+button,.btn{font:inherit;cursor:pointer}
+.primary{display:block;width:100%;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:16px;font-size:17px;font-weight:700}
+.secondary{background:#fff;color:var(--brand);border:1.5px solid var(--brand);border-radius:10px;padding:10px 14px;font-weight:600}
+.ghost{background:none;border:0;color:var(--brand);text-decoration:underline;padding:6px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:110px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+.hint{font-size:13px;color:var(--mute)}
+.book{display:flex;gap:12px}
+.cover{width:84px;height:122px;border-radius:6px;background:#ece7da;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:30px}
+.book h3{margin:0 0 2px;font-size:18px;line-height:1.25}
+.meta{color:var(--mute);font-size:14px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e6efe9;color:var(--ok);margin-right:4px}
+.badge.ext{background:#f3ead7;color:var(--warn)}
+.cand{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;align-items:center}
+.cand:first-of-type{border-top:0}
+.cand img,.cand .ph{width:38px;height:54px;border-radius:4px;object-fit:cover;background:#ece7da;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--bg);border-radius:10px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:11px;color:var(--mute)}
+.sugg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sugg div{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.sugg div.mid{border-color:var(--brand);background:#eef4f1}
+.sugg b{display:block;font-size:20px}
+.sugg span{font-size:11px;color:var(--mute)}
+.listing{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.listing a{color:var(--brand);text-decoration:none;font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:14px;color:var(--brand);text-decoration:none;background:#fff}
+.msg{border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.msg.warn{background:#fbf2dc;color:#7a5413}
+.msg.err{background:#fbe5df;color:#8c2c17}
+.msg.ok{background:#e3f1ea;color:#1f5a40}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));background:#222;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:20;display:none}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #ccc;border-top-color:var(--brand);border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+video{width:100%;border-radius:12px;background:#000}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.price{white-space:nowrap;text-align:right;font-weight:700}
+progress{width:100%;height:10px}
+</style>
+</head>
+<body>
+<header><h1>📚 BiblioScan <small>foto → ISBN → prezzi</small></h1></header>
+<main>
+
+<!-- ============ SCANSIONA ============ -->
+<section id="tab-scan">
+  <div class="card">
+    <button class="primary" id="btnPhoto">📷 Scatta foto al codice a barre</button>
+    <input id="filePhoto" type="file" accept="image/*" capture="environment" class="hidden">
+    <p class="hint" style="margin:8px 0 0">Inquadra il codice a barre sul retro del libro (quello sotto cui c'è scritto ISBN), con buona luce e a fuoco. Se non lo legge, scrivi qui sotto l'ISBN o il titolo.</p>
+    <div class="row" style="margin-top:10px">
+      <input id="q" type="search" placeholder="ISBN oppure titolo / autore" autocomplete="off" enterkeyhint="search">
+      <button class="secondary" id="btnSearch">Cerca</button>
+    </div>
+    <div class="row" style="margin-top:6px"><button class="ghost" id="btnLive">Usa lo scanner live (alternativa)</button><input id="fileGallery" type="file" accept="image/*" class="hidden"><button class="ghost" id="btnGallery">Scegli dalla galleria</button></div>
+    <div id="live" class="hidden"><video id="video" playsinline muted></video><button class="secondary" id="btnLiveStop" style="margin-top:8px">Chiudi scanner</button></div>
+    <div id="status"></div>
+  </div>
+  <div id="cands" class="card hidden"></div>
+  <div id="result"></div>
+</section>
+
+<!-- ============ LIBRERIA ============ -->
+<section id="tab-lib" class="hidden">
+  <div class="card">
+    <div class="row"><h2 style="flex:1;margin:0">La mia libreria</h2><button class="secondary" id="btnCsv">Esporta CSV</button></div>
+    <p class="hint" id="libCount"></p>
+    <div id="libList"></div>
+  </div>
+</section>
+
+<!-- ============ ARCHIVIO ============ -->
+<section id="tab-arch" class="hidden">
+  <div class="card">
+    <h2>Archivio ISBN</h2>
+    <p class="hint">L'archivio è il tuo database di libri: ogni libro che cerchi viene salvato qui, e la volta dopo risponde subito, senza dipendere da Google. Puoi anche importare molti ISBN in blocco.</p>
+    <div id="archState"></div>
+    <div class="row"><input id="aq" type="search" placeholder="Cerca nell'archivio (titolo, autore, ISBN)"><button class="secondary" id="btnAq">Cerca</button></div>
+    <div id="archList" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>Importa ISBN in blocco</h2>
+    <label>Chiave amministratore (quella impostata su Vercel come ARCHIVE_ADMIN_KEY)</label>
+    <input id="adminKey" type="password" autocomplete="off" placeholder="resta salvata solo su questo dispositivo">
+    <label>ISBN (uno per riga, o separati da spazi/virgole)</label>
+    <textarea id="bulk" placeholder="9788804668237&#10;9788845292613"></textarea>
+    <button class="primary" id="btnImport" style="margin-top:10px">Importa nell'archivio</button>
+    <progress id="prog" class="hidden" value="0" max="1"></progress>
+    <div id="importOut"></div>
+  </div>
+</section>
+
+<!-- ============ INFO ============ -->
+<section id="tab-info" class="hidden">
+  <div class="card">
+    <h2>Come funziona</h2>
+    <p>1. Foto al codice a barre → l'app legge l'ISBN e controlla che sia valido.<br>
+    2. Cerca prima nel tuo <b>archivio</b>; se manca, chiede a Google Books / Open Library e salva il risultato.<br>
+    3. Confronta i prezzi su <b>eBay.it</b> (inserzioni attive) e ti suggerisce un prezzo di vendita.<br>
+    4. Prepara il testo dell'annuncio per Subito, Vinted o eBay.</p>
+    <p class="hint"><b>Limiti onesti:</b> eBay mostra i prezzi richiesti, non quelli effettivamente incassati. Subito.it e Vinted non offrono API pubbliche: qui trovi solo i link di ricerca. I coefficienti per lo stato del libro (Ottimo ×1, Buono ×0,85, Discreto ×0,7) sono una mia stima, non un dato di mercato: modifica sempre il prezzo a mano.</p>
+  </div>
+</section>
+</main>
+
+<div id="toast"></div>
+<nav>
+  <button data-tab="scan" class="on"><b>📷</b>Scansiona</button>
+  <button data-tab="lib"><b>📚</b>Libreria</button>
+  <button data-tab="arch"><b>🗄️</b>Archivio</button>
+  <button data-tab="info"><b>ℹ️</b>Info</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
+<script src="/barcode.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { book: null, price: null, condition: 'Usato - Buono', myPrice: '', live: null };
+
+  /* ---------- utilità ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eur(n) { return n == null || isNaN(n) ? '—' : Number(n).toFixed(2).replace('.', ',') + ' €'; }
+  function eur0(n) { return n == null || isNaN(n) ? '—' : (Math.round(n * 2) / 2).toFixed(2).replace('.', ',') + ' €'; }
+  var toastT;
+  function toast(msg, ms) { var t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, ms || 4500); }
+  function setStatus(html, kind) { $('status').innerHTML = html ? '<div class="msg ' + (kind || '') + '">' + html + '</div>' : ''; }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function api(path, opts) {
+    return fetch(path, opts).then(function (r) {
+      return r.text().then(function (txt) {
+        var data; try { data = JSON.parse(txt); } catch (e) { data = null; }
+        if (!r.ok) { var m = (data && data.error) || ('Errore del server (' + r.status + ')'); var err = new Error(m); err.status = r.status; throw err; }
+        if (!data) throw new Error('Risposta non valida dal server. Hai pubblicato la cartella api/ su Vercel?');
+        return data;
+      });
+    });
+  }
+
+  /* ---------- schede ---------- */
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      ['scan', 'lib', 'arch', 'info'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab); });
+      if (b.dataset.tab === 'lib') renderLib();
+      if (b.dataset.tab === 'arch') loadArchive('');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  /* ---------- foto → ISBN ---------- */
+  function makeCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function loadImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { resolve({ img: img, url: url }); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Non riesco ad aprire la foto (formato non supportato?).')); };
+      img.src = url;
+    });
+  }
+  async function handlePhoto(file) {
+    if (!file) return;
+    if (typeof ZXing === 'undefined') { setStatus('La libreria di lettura non si è caricata (connessione?). Scrivi l\'ISBN a mano.', 'err'); return; }
+    setStatus('<span class="spin"></span>Leggo il codice a barre…');
+    var loaded;
+    try { loaded = await loadImage(file); } catch (e) { setStatus(esc(e.message), 'err'); return; }
+    try {
+      var r = await BiblioBarcode.decodeImage(ZXing, loaded.img, makeCanvas, {
+        onProgress: function (n) { setStatus('<span class="spin"></span>Leggo il codice a barre… (tentativo ' + n + ')'); }
+      });
+      if (r.isbn) { setStatus(''); $('q').value = r.isbn; await lookupIsbn(r.isbn); }
+      else { setStatus('Non riesco a leggere il codice. Avvicinati finché il codice riempie metà foto, evita riflessi, tienilo dritto. Oppure scrivi l\'ISBN o il titolo qui sopra.', 'warn'); $('q').focus(); }
+    } catch (e) { setStatus('Errore nella lettura: ' + esc(e.message), 'err'); }
+    finally { URL.revokeObjectURL(loaded.url); }
+  }
+  $('btnPhoto').addEventListener('click', function () { $('filePhoto').click(); });
+  $('btnGallery').addEventListener('click', function () { $('fileGallery').click(); });
+  ['filePhoto', 'fileGallery'].forEach(function (id) {
+    $(id).addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; handlePhoto(f); });
+  });
+
+  /* ---------- scanner live (alternativo) ---------- */
+  function stopLive() {
+    if (state.live) { try { state.live.reset(); } catch (e) {} state.live = null; }
+    $('live').classList.add('hidden');
+  }
+  $('btnLiveStop').addEventListener('click', stopLive);
+  $('btnLive').addEventListener('click', async function () {
+    if (typeof ZXing === 'undefined') { toast('Libreria di lettura non caricata'); return; }
+    $('live').classList.remove('hidden');
+    try {
+      var reader = new ZXing.BrowserMultiFormatReader(BiblioBarcode.buildHints(ZXing));
+      state.live = reader;
+      await reader.decodeFromConstraints({ video: { facingMode: { ideal: 'environment' } }, audio: false }, $('video'), function (result) {
+        if (!result) return;
+        var isbn = BiblioBarcode.toIsbn13(result.getText());
+        if (isbn) { stopLive(); $('q').value = isbn; lookupIsbn(isbn); }
+      });
+    } catch (e) {
+      stopLive();
+      toast('Fotocamera non disponibile: ' + (e && e.message ? e.message : e) + '. Usa "Scatta foto".', 6000);
+    }
+  });
+
+  /* ---------- ricerca ---------- */
+  $('btnSearch').addEventListener('click', function () { search($('q').value); });
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') search($('q').value); });
+  async function search(text) {
+    text = String(text || '').trim();
+    if (!text) { toast('Scrivi un ISBN o un titolo'); return; }
+    $('cands').classList.add('hidden');
+    var isbn = BiblioBarcode.toIsbn13(text);
+    if (isbn) return lookupIsbn(isbn);
+    if (/^[\d\s-]{9,}[\dXx]?$/.test(text) && text.replace(/\D/g, '').length >= 10) { setStatus('Quel numero non è un ISBN valido (controlla le cifre).', 'warn'); return; }
+    setStatus('<span class="spin"></span>Cerco…');
+    try {
+      var d = await api('/api/book-lookup?q=' + encodeURIComponent(text));
+      setStatus('');
+      if (d.found && d.book) { renderBook(d); return; }
+      var list = d.results || [];
+      if (!list.length) { setStatus('Nessun risultato per “' + esc(text) + '”.' + (d.warnings && d.warnings.length ? '<br>' + esc(d.warnings.join(' · ')) : ''), 'warn'); return; }
+      var box = $('cands'); box.classList.remove('hidden');
+      box.innerHTML = '<h2>Scegli il libro</h2>' + list.map(function (b) {
+        return '<div class="cand" data-isbn="' + esc(b.isbn) + '">' + (b.coverUrl ? '<img src="' + esc(b.coverUrl) + '" alt="">' : '<div class="ph"></div>') +
+          '<div><b>' + esc(b.title) + '</b><div class="meta">' + esc(b.authors || '') + (b.year ? ' · ' + esc(b.year) : '') + (b.publisher ? ' · ' + esc(b.publisher) : '') + '</div>' +
+          (b.from === 'archive' ? '<span class="badge">Archivio</span>' : '') + '</div></div>';
+      }).join('');
+      box.querySelectorAll('.cand').forEach(function (el) { el.addEventListener('click', function () { box.classList.add('hidden'); lookupIsbn(el.dataset.isbn); }); });
+    } catch (e) { setStatus('Errore: ' + esc(e.message), 'err'); }
+  }
+
+  async function lookupIsbn(isbn) {
+    setStatus('<span class="spin"></span>Cerco il libro ' + esc(isbn) + '…');
+    $('result').innerHTML = '';
+    try {
+      var d = await api('/api/book-lookup?isbn=' + encodeURIComponent(isbn));
+      setStatus('');
+      if (!d.found) {
+        $('result').innerHTML = '<div class="card"><b>ISBN ' + esc(isbn) + ' non trovato.</b><p class="hint">Né nell\'archivio né su Google Books / Open Library.' + (d.warnings && d.warnings.length ? '<br>' + esc(d.warnings.join(' · ')) : '') + '</p>' +
+          '<p>Puoi inserirlo a mano nell\'archivio così la prossima volta lo trova:</p><button class="secondary" id="btnManual">Inserisci i dati a mano</button></div>';
+        $('btnManual').addEventListener('click', function () { renderBook({ found: true, from: 'manual', archived: false, book: { isbn: isbn, title: '', authors: '' }, warnings: [] }, true); });
+        return;
+      }
+      renderBook(d);
+    } catch (e) { setStatus('Errore: ' + esc(e.message), 'err'); }
+  }
+
+  /* ---------- scheda libro ---------- */
+  function sourceBadge(d) {
+    if (d.from === 'archive') return '<span class="badge">Dall\'archivio</span>';
+    var n = { google_books: 'Google Books', open_library: 'Open Library', manual: 'Manuale' }[d.from] || d.from;
+    return '<span class="badge ext">' + esc(n) + '</span>' + (d.archived ? '<span class="badge">Salvato in archivio</span>' : '');
+  }
+  function renderBook(d, editing) {
+    var b = d.book; state.book = b; state.price = null;
+    var cover = b.coverUrl ? '<img class="cover" src="' + esc(b.coverUrl) + '" alt="Copertina">' : '<div class="cover">📖</div>';
+    var warn = (d.warnings || []).map(function (w) { return '<div class="msg warn">' + esc(w) + '</div>'; }).join('');
+    $('result').innerHTML =
+      '<div class="card"><div class="book">' + cover + '<div style="min-width:0">' +
+      '<h3 id="bTitle">' + esc(b.title || 'Titolo da inserire') + '</h3>' +
+      '<div class="meta">' + esc(b.authors || '') + '</div><div class="meta">' + esc([b.publisher, b.year, b.pageCount ? b.pageCount + ' pag.' : ''].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="meta">ISBN ' + esc(b.isbn) + '</div><div style="margin-top:6px">' + sourceBadge(d) + '</div></div></div>' + warn +
+      '<div id="editBox" class="' + (editing ? '' : 'hidden') + '">' +
+      '<label>Titolo *</label><input id="eTitle" value="' + esc(b.title) + '">' +
+      '<label>Autori</label><input id="eAuthors" value="' + esc(b.authors) + '">' +
+      '<label>Editore</label><input id="ePub" value="' + esc(b.publisher) + '">' +
+      '<label>Anno</label><input id="eYear" value="' + esc(b.year) + '">' +
+      '<button class="secondary" id="btnSaveArch" style="margin-top:8px">Salva nell\'archivio</button></div>' +
+      '<div class="row" style="margin-top:10px"><button class="secondary" id="btnEdit">Correggi dati</button><button class="secondary" id="btnAdd">+ Libreria</button></div></div>' +
+      '<div class="card"><h2>Il tuo libro</h2><div class="row"><div><label>Condizioni</label><select id="cond"><option>Nuovo</option><option>Usato - Ottimo</option><option>Usato - Buono</option><option>Usato - Discreto</option></select></div>' +
+      '<div><label>Il mio prezzo (€)</label><input id="myPrice" inputmode="decimal" placeholder="es. 8,50"></div></div></div>' +
+      '<div class="card" id="priceCard"><h2>Prezzi di mercato</h2><div id="priceBody"></div></div>' +
+      '<div class="card"><h2>Cerca su altri siti</h2><div class="links" id="links"></div><p class="hint" style="margin:8px 0 0">Subito.it e Vinted non hanno API pubbliche: i link aprono la ricerca già pronta.</p></div>' +
+      '<div class="card"><h2>Testo dell\'annuncio</h2><div class="row"><select id="plat"><option>Subito</option><option>Vinted</option><option>eBay</option></select><button class="secondary" id="btnGen">Genera</button></div><div id="gen"></div></div>';
+    $('cond').value = state.condition;
+    $('myPrice').value = state.myPrice;
+    $('cond').addEventListener('change', function () { state.condition = this.value; fetchPrices(); });
+    $('myPrice').addEventListener('input', function () { state.myPrice = this.value; });
+    $('btnEdit').addEventListener('click', function () { $('editBox').classList.toggle('hidden'); });
+    $('btnAdd').addEventListener('click', addToLib);
+    $('btnSaveArch').addEventListener('click', saveToArchive);
+    $('btnGen').addEventListener('click', genListing);
+    var q = encodeURIComponent(b.isbn);
+    var qt = encodeURIComponent((b.title || '') + ' ' + String(b.authors || '').split(',')[0]);
+    $('links').innerHTML =
+      '<a target="_blank" rel="noopener" href="https://www.subito.it/annunci-italia/vendita/libri-e-riviste/?q=' + q + '">Subito</a>' +
+      '<a target="_blank" rel="noopener" href="https://www.vinted.it/catalog?search_text=' + q + '">Vinted</a>' +
+      '<a target="_blank" rel="noopener" href="https://www.ebay.it/sch/i.html?_nkw=' + q + '&LH_BIN=1">eBay</a>' +
+      '<a target="_blank" rel="noopener" href="https://www.abebooks.it/servlet/SearchResults?isbn=' + q + '">AbeBooks</a>' +
+      '<a target="_blank" rel="noopener" href="https://www.amazon.it/s?k=' + q + '">Amazon</a>' +
+      '<a target="_blank" rel="noopener" href="https://www.google.com/search?q=' + qt + '+usato">Google</a>';
+    if (b.title) fetchPrices(); else $('priceBody').innerHTML = '<p class="hint">Inserisci il titolo e salva per vedere i prezzi.</p>';
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- prezzi ---------- */
+  var priceSeq = 0;
+  async function fetchPrices() {
+    var b = state.book; if (!b || !b.title) return;
+    var seq = ++priceSeq, body = $('priceBody'); if (!body) return;
+    body.innerHTML = '<span class="spin"></span>Controllo i prezzi su eBay…';
+    try {
+      var url = '/api/price-lookup?isbn=' + encodeURIComponent(b.isbn) + '&title=' + encodeURIComponent(b.title || '') + '&authors=' + encodeURIComponent(b.authors || '') + '&condition=' + encodeURIComponent(state.condition);
+      var d = await api(url);
+      if (seq !== priceSeq) return;
+      state.price = d; renderPrices(d);
+    } catch (e) { if (seq === priceSeq) body.innerHTML = '<div class="msg err">Prezzi non disponibili: ' + esc(e.message) + '</div>'; }
+  }
+  function statBox(label, v) { return '<div class="stat"><b>' + eur(v) + '</b><span>' + label + '</span></div>'; }
+  function renderPrices(d) {
+    var h = '', e = d.ebay || {};
+    if (d.referencePrice) h += '<p class="hint">Prezzo di listino (nuovo, Google Books): <b>' + eur(d.referencePrice.amount) + '</b></p>';
+    if (!e.available) {
+      h += '<div class="msg warn">' + (e.reason === 'no_credentials' ? 'eBay non è ancora collegato: aggiungi EBAY_CLIENT_ID ed EBAY_CLIENT_SECRET su Vercel (vedi README).' : esc(e.message || 'eBay non raggiungibile.')) + '</div>';
+    } else if (!e.used && !e.new) {
+      h += '<div class="msg warn">Nessuna inserzione eBay trovata per questo libro. Prova i link qui sotto.</div>';
+    } else {
+      if (e.used) h += '<b>Usato su eBay.it</b> <span class="hint">(' + e.used.count + ' inserzioni' + (e.used.removed ? ', ' + e.used.removed + ' anomale escluse' : '') + ')</span><div class="stats">' + statBox('minimo', e.used.min) + statBox('mediano', e.used.median) + statBox('massimo', e.used.max) + '</div>';
+      if (e.new) h += '<b>Nuovo su eBay.it</b> <span class="hint">(' + e.new.count + ' inserzioni)</span><div class="stats">' + statBox('minimo', e.new.min) + statBox('mediano', e.new.median) + statBox('massimo', e.new.max) + '</div>';
+      if (d.suggestion) {
+        var s = d.suggestion;
+        h += '<b>Prezzo consigliato · ' + esc(s.condition) + '</b><div class="sugg"><div><b>' + eur0(s.quick) + '</b><span>vendi in fretta</span></div><div class="mid"><b>' + eur0(s.fair) + '</b><span>equo</span></div><div><b>' + eur0(s.ambitious) + '</b><span>ambizioso</span></div></div>' +
+          '<p class="hint">Calcolato su ' + s.samples + ' inserzioni eBay con prezzo richiesto (non venduto)' + (s.factor !== 1 ? ' × coefficiente di stato ' + String(s.factor).replace('.', ',') + ' (mia stima)' : '') + '.</p>';
+        if (!$('myPrice').value) { $('myPrice').value = String(s.fair).replace('.', ','); state.myPrice = $('myPrice').value; }
+      } else { h += '<p class="hint">Troppe poche inserzioni per un suggerimento affidabile (servono almeno 3).</p>'; }
+      if (d.previous && d.previous.medianUsed != null) {
+        var diff = e.used ? e.used.median - d.previous.medianUsed : null, dt = new Date(d.previous.checkedAt);
+        h += '<p class="hint">Ultimo controllo ' + (isNaN(dt) ? '' : dt.toLocaleDateString('it-IT')) + ': mediano ' + eur(d.previous.medianUsed) + (diff != null && Math.abs(diff) >= 0.25 ? ' (' + (diff > 0 ? '▲ +' : '▼ ') + eur(diff) + ')' : ' (stabile)') + '</p>';
+      }
+      if (e.items && e.items.length) {
+        h += '<table>' + e.items.map(function (i) {
+          return '<tr><td><a target="_blank" rel="noopener" href="' + esc(i.url || '#') + '" style="color:inherit">' + esc(String(i.title).slice(0, 70)) + '</a><div class="hint">' + esc(i.condition || '') + (i.shipping != null ? ' · sped. ' + eur(i.shipping) : '') + '</div></td><td class="price">' + eur(i.price) + '</td></tr>';
+        }).join('') + '</table>';
+      }
+      if (e.excluded && (e.excluded.lots || e.excluded.auctions)) h += '<p class="hint">Esclusi: ' + e.excluded.lots + ' lotti, ' + e.excluded.auctions + ' aste.</p>';
+    }
+    (d.warnings || []).forEach(function (w) { h += '<div class="msg warn">' + esc(w) + '</div>'; });
+    $('priceBody').innerHTML = h;
+  }
+
+  /* ---------- generatore annuncio ---------- */
+  function genListing() {
+    var b = state.book, cond = state.condition, plat = $('plat').value;
+    var cmap = { 'Nuovo': 'Nuovo', 'Usato - Ottimo': 'Come nuovo, nessun segno di utilizzo', 'Usato - Buono': 'Buone condizioni, normali segni di lettura', 'Usato - Discreto': 'Discrete condizioni, segni di usura visibili' };
+    var author = String(b.authors || '').split(',')[0];
+    var title = (b.title + (author ? ' - ' + author : '')).slice(0, plat === 'Subito' ? 50 : 80);
+    var price = String(state.myPrice || '').trim();
+    var lines = [b.title + (b.subtitle ? ' — ' + b.subtitle : ''), b.authors ? 'Autore: ' + b.authors : '', b.publisher ? 'Editore: ' + b.publisher + (b.year ? ' (' + b.year + ')' : '') : '', b.pageCount ? 'Pagine: ' + b.pageCount : '', 'ISBN: ' + b.isbn, 'Condizioni: ' + (cmap[cond] || cond), '', plat === 'Vinted' ? 'Spedizione con Vinted, imballo accurato.' : (plat === 'Subito' ? 'Spedizione possibile (a carico dell\'acquirente) o ritiro a mano.' : 'Spedizione tracciata, imballo accurato.')].filter(function (x, i, a) { return x !== '' || (a[i - 1] !== ''); });
+    var text = lines.join('\n');
+    $('gen').innerHTML = '<label>Titolo</label><input id="gTitle" value="' + esc(title) + '"><label>Descrizione</label><textarea id="gDesc">' + esc(text) + '</textarea>' + (price ? '<p class="hint">Prezzo: <b>' + esc(price) + ' €</b></p>' : '') + '<button class="secondary" id="btnCopy">Copia titolo + descrizione</button>';
+    $('btnCopy').addEventListener('click', function () {
+      var all = $('gTitle').value + '\n\n' + $('gDesc').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(function () { toast('Copiato'); }, fallback); else fallback();
+      function fallback() { var t = $('gDesc'); t.select(); try { document.execCommand('copy'); toast('Copiato'); } catch (e) { toast('Seleziona e copia a mano'); } }
+    });
+  }
+
+  /* ---------- salva nell'archivio ---------- */
+  async function saveToArchive() {
+    var key = ls('bs_admin');
+    if (!key) { toast('Prima inserisci la chiave amministratore nella scheda Archivio', 6000); return; }
+    var book = Object.assign({}, state.book, { title: $('eTitle').value.trim(), authors: $('eAuthors').value.trim(), publisher: $('ePub').value.trim(), year: $('eYear').value.trim() });
+    if (!book.title) { toast('Il titolo è obbligatorio'); return; }
+    try {
+      var r = await api('/api/archive', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ action: 'upsert', book: book }) });
+      state.book = Object.assign({}, state.book, r.book || book);
+      $('bTitle').textContent = state.book.title; toast('Salvato nell\'archivio'); fetchPrices();
+    } catch (e) { toast('Non salvato: ' + e.message, 6000); }
+  }
+
+  /* ---------- libreria locale ---------- */
+  function getLib() { try { return JSON.parse(ls('bs_lib') || '[]'); } catch (e) { return []; } }
+  function addToLib() {
+    var b = state.book; if (!b) return; var lib = getLib();
+    var rec = { isbn: b.isbn, title: b.title, authors: b.authors, publisher: b.publisher, year: b.year, condition: state.condition, myPrice: state.myPrice, median: state.price && state.price.ebay && state.price.ebay.used ? state.price.ebay.used.median : '', added: new Date().toISOString().slice(0, 10) };
+    var i = lib.findIndex(function (x) { return x.isbn === b.isbn; });
+    if (i >= 0) lib[i] = Object.assign({}, lib[i], rec); else lib.unshift(rec);
+    ls('bs_lib', JSON.stringify(lib)); toast(i >= 0 ? 'Libreria aggiornata' : 'Aggiunto alla libreria');
+  }
+  function renderLib() {
+    var lib = getLib(); $('libCount').textContent = lib.length + (lib.length === 1 ? ' libro' : ' libri');
+    $('libList').innerHTML = lib.length ? '<table>' + lib.map(function (x, i) { return '<tr><td><b>' + esc(x.title) + '</b><div class="hint">' + esc(x.authors || '') + ' · ' + esc(x.isbn) + ' · ' + esc(x.condition || '') + '</div></td><td class="price">' + (x.myPrice ? esc(x.myPrice) + ' €' : '') + '<br><button class="ghost" data-del="' + i + '">elimina</button></td></tr>'; }).join('') + '</table>' : '<p class="hint">Ancora vuota.</p>';
+    $('libList').querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { var l = getLib(); l.splice(Number(b.dataset.del), 1); ls('bs_lib', JSON.stringify(l)); renderLib(); }); });
+  }
+  $('btnCsv').addEventListener('click', function () {
+    var lib = getLib(); if (!lib.length) { toast('Libreria vuota'); return; }
+    var cols = ['isbn', 'title', 'authors', 'publisher', 'year', 'condition', 'myPrice', 'median', 'added'];
+    var csv = cols.join(';') + '\n' + lib.map(function (r) { return cols.map(function (c) { return '"' + String(r[c] == null ? '' : r[c]).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'biblioscan.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  /* ---------- archivio ---------- */
+  async function loadArchive(q) {
+    var st = $('archState'), list = $('archList'); list.innerHTML = '<span class="spin"></span>Carico…';
+    try {
+      var d = await api('/api/archive' + (q ? '?q=' + encodeURIComponent(q) : '?limit=50'));
+      st.innerHTML = '<div class="msg ok">Archivio attivo · ' + (d.total != null ? d.total : (d.items || []).length) + (q ? ' risultati' : ' libri') + '</div>';
+      var items = d.items || [];
+      list.innerHTML = items.length ? items.map(function (b) { return '<div class="cand" data-isbn="' + esc(b.isbn) + '">' + (b.coverUrl ? '<img src="' + esc(b.coverUrl) + '" alt="">' : '<div class="ph"></div>') + '<div><b>' + esc(b.title) + '</b><div class="meta">' + esc(b.authors || '') + ' · ' + esc(b.isbn) + '</div></div></div>'; }).join('') : '<p class="hint">Nessun libro.</p>';
+      list.querySelectorAll('.cand').forEach(function (el) { el.addEventListener('click', function () { document.querySelector('nav [data-tab=scan]').click(); lookupIsbn(el.dataset.isbn); }); });
+    } catch (e) { st.innerHTML = '<div class="msg ' + (e.status === 503 ? 'warn' : 'err') + '">' + esc(e.message) + '</div>'; list.innerHTML = ''; }
+  }
+  $('btnAq').addEventListener('click', function () { loadArchive($('aq').value.trim()); });
+  $('aq').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadArchive($('aq').value.trim()); });
+  $('adminKey').value = ls('bs_admin') || '';
+  $('adminKey').addEventListener('change', function () { ls('bs_admin', this.value.trim()); });
+
+  $('btnImport').addEventListener('click', async function () {
+    var key = $('adminKey').value.trim(); if (!key) { toast('Inserisci la chiave amministratore'); return; }
+    ls('bs_admin', key);
+    var raw = $('bulk').value.split(/[\s,;]+/).filter(Boolean);
+    var seen = {}, valid = [], bad = [];
+    raw.forEach(function (x) { var n = BiblioBarcode.toIsbn13(x); if (!n) bad.push(x); else if (!seen[n]) { seen[n] = 1; valid.push(n); } });
+    if (!valid.length) { $('importOut').innerHTML = '<div class="msg warn">Nessun ISBN valido.' + (bad.length ? ' Scartati: ' + esc(bad.slice(0, 10).join(', ')) : '') + '</div>'; return; }
+    var btn = this, prog = $('prog'), tally = { added: 0, exists: 0, not_found: 0, invalid: 0, error: 0 }, failed = [];
+    btn.disabled = true; prog.classList.remove('hidden'); prog.max = valid.length; prog.value = 0;
+    try {
+      for (var i = 0; i < valid.length; i += 25) {
+        var chunk = valid.slice(i, i + 25);
+        var r = await api('/api/archive', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ action: 'import', isbns: chunk }) });
+        (r.results || []).forEach(function (x) { tally[x.status] = (tally[x.status] || 0) + 1; if (x.status === 'not_found' || x.status === 'error') failed.push(x.isbn || x.input); });
+        prog.value = Math.min(valid.length, i + chunk.length);
+      }
+      $('importOut').innerHTML = '<div class="msg ok">Aggiunti ' + tally.added + ' · già presenti ' + tally.exists + ' · non trovati ' + tally.not_found + (tally.error ? ' · errori ' + tally.error : '') + (bad.length ? ' · ISBN non validi scartati ' + bad.length : '') + '</div>' + (failed.length ? '<p class="hint">Non trovati: ' + esc(failed.slice(0, 30).join(', ')) + '</p>' : '');
+      loadArchive('');
+    } catch (e) { $('importOut').innerHTML = '<div class="msg err">' + esc(e.message) + (e.status === 401 ? ' — la chiave non coincide con ARCHIVE_ADMIN_KEY su Vercel.' : '') + '</div>'; }
+    finally { btn.disabled = false; prog.classList.add('hidden'); }
+  });
+})();
+</script>
+</body>
+</html>
