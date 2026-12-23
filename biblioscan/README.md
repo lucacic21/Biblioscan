@@ -28,12 +28,32 @@ Dopo aver cambiato le variabili: Deployments → Redeploy.
 
 Carica la cartella su GitHub e importala su Vercel (nessun build command), oppure `vercel --prod` dalla cartella.
 
+## Usarla da telefono
+
+- **iPhone:** apri l'indirizzo in Safari → Condividi → *Aggiungi alla schermata Home*. Si apre a schermo intero, come un'app.
+- **Android:** apri l'indirizzo in Chrome → comparirà *Installa BiblioScan* (oppure menu ⋮ → *Installa app*).
+- Funziona in verticale, con tema chiaro/scuro automatico. Senza rete si apre comunque e mostra la libreria; ricerche e prezzi richiedono internet.
+- La fotocamera richiede che il sito sia aperto in HTTPS (lo è su Vercel) e che tu conceda il permesso la prima volta.
+
 ## Come si usa
 
 - **Scatta foto**: inquadra il codice a barre sul retro. L'app prova più ingrandimenti e rotazioni e accetta solo ISBN con cifra di controllo corretta.
 - Se non lo legge: scrivi ISBN o titolo nella casella.
 - Ogni libro trovato viene salvato nell'archivio: la volta dopo risponde da lì.
 - **Archivio → Importa**: incolla una lista di ISBN; vengono recuperati e salvati in blocco.
+
+## Costi: tutto gratuito
+
+Nessun servizio a pagamento. Ogni pezzo ha un piano gratuito:
+
+| Servizio | Piano | Cosa sapere |
+|---|---|---|
+| Vercel | Hobby (gratis) | Uso personale/non commerciale secondo i termini di Vercel. |
+| Supabase | Free | **I progetti gratuiti vengono messi in pausa dopo circa 7 giorni senza attività**: dalla dashboard si riattivano con un clic e i dati restano. Il database gratuito ha un limite di spazio (500 MB): per milioni di libri non basta, per migliaia sì. Sul piano gratuito si possono avere al massimo 2 progetti attivi. |
+| eBay Browse API | Gratuita | Ha un limite giornaliero di chiamate, ampiamente sufficiente per uso personale. |
+| Google Books / Open Library | Gratuiti | La chiave Google è gratuita. |
+
+Non ci sono più OCR, Kimi/Claude o altri servizi di visione: la lettura dell'ISBN avviene nel browser.
 
 ## Limiti
 

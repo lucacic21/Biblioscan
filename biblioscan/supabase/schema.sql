@@ -1,7 +1,7 @@
 -- BiblioScan: schema dell'archivio ISBN
 -- Da eseguire una volta nel SQL Editor di Supabase (o con la migrazione).
 
-create extension if not exists pg_trgm;
+create extension if not exists pg_trgm with schema extensions;
 
 create table if not exists public.books (
   isbn               text primary key,          -- ISBN-13 normalizzato (solo cifre)
@@ -22,8 +22,8 @@ create table if not exists public.books (
   updated_at         timestamptz not null default now()
 );
 
-create index if not exists books_title_trgm   on public.books using gin (title   gin_trgm_ops);
-create index if not exists books_authors_trgm on public.books using gin (authors gin_trgm_ops);
+create index if not exists books_title_trgm   on public.books using gin (title   extensions.gin_trgm_ops);
+create index if not exists books_authors_trgm on public.books using gin (authors extensions.gin_trgm_ops);
 create index if not exists books_updated_idx  on public.books (updated_at desc);
 
 -- Storico dei controlli prezzo (uno per ogni volta che si cerca il prezzo di un libro)

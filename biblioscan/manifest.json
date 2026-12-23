@@ -1,10 +1,19 @@
 {
+  "id": "/",
   "name": "BiblioScan",
   "short_name": "BiblioScan",
   "description": "Fotografa un libro, trova i dati e confronta i prezzi",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f3ec",
-  "theme_color": "#1f3a34",
-  "lang": "it"
+  "orientation": "portrait",
+  "background_color": "#080d1c",
+  "theme_color": "#080d1c",
+  "lang": "it",
+  "categories": ["books", "shopping"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
